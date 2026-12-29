@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Header from '../common/Header'
 import Footer from '../common/Footer'
 
@@ -223,12 +223,12 @@ export default function Home() {
                             <HomeOfferCounter />
                             {/* Widget Counter */}
                             {/* Widget destination */}
-                            <HomeAttraction/>
-                          
-                        <HomecontactBanner/>
+                            <HomeAttraction />
+
+                            <HomecontactBanner />
                             {/* Widget Banner Contact */}
                             {/* Widget Banner Blog */}
-                            <HomeRestaurant/>
+                            <HomeRestaurant />
                             {/* Widget Banner Blog */}
                             <section className="mb--93">
                                 <div className="tf-container">
@@ -606,6 +606,30 @@ function Homeabout() {
 
 
 function HomeHotel() {
+    const [data, setData] = useState([]);
+    const fetchApi = () => {
+        console.log("2. calling the api");
+
+        fetch("https://tripadvisor-scraper.p.rapidapi.com/hotels/list?query=New+York&page=1", {
+            headers: {
+                "x-rapidapi-key":"f4a297d03dmsh4c7bb4d26311647p10a443jsn0038a730d72b",
+                "x-rapidapi-host": "tripadvisor-scraper.p.rapidapi.com",
+            }
+        })
+            .then((res) => {
+                console.log("3. status", res.status);
+                return res.json();
+            })
+            .then(
+                (a) => {
+                    console.log("4. result", a);
+                    setData(a.results || []);
+                }
+            )
+    }
+    useEffect(()=>{fetchApi()},[])
+    console.log("1. api is running",data);
+
     return (
         <>
             <section className="tour-package pd-main">
@@ -618,28 +642,12 @@ function HomeHotel() {
                                 <h2 className="title-heading mb-40 fadeInUp wow">Amazing Featured Tour <span className="text-gray font-yes">Package</span> the world</h2>
                             </div>
                             <div className="tab-tour-list">
-                                <ul className="nav justify-content-center tab-list mb-37" id="myTab" role="tablist">
-                                    <li className="nav-item" role="presentation">
-                                        <button className="nav-link active" id="new-york-tab" data-bs-toggle="tab" data-bs-target="#new-york-tab-pane" type="button" role="tab" aria-controls="new-york-tab-pane" aria-selected="true">New York</button>
-                                    </li>
-                                    <li className="nav-item" role="presentation">
-                                        <button className="nav-link" id="london-tab" data-bs-toggle="tab" data-bs-target="#london-tab-pane" type="button" role="tab" aria-controls="london-tab-pane" aria-selected="false">London</button>
-                                    </li>
-                                    <li className="nav-item" role="presentation">
-                                        <button className="nav-link" id="tokyo-tab" data-bs-toggle="tab" data-bs-target="#tokyo-tab-pane" type="button" role="tab" aria-controls="tokyo-tab-pane" aria-selected="false">Tokyo</button>
-                                    </li>
-                                    <li className="nav-item" role="presentation">
-                                        <button className="nav-link" id="los-angelas-tab" data-bs-toggle="tab" data-bs-target="#los-angelas-tab-pane" type="button" role="tab" aria-controls="los-angelas-tab-pane" aria-selected="false">Los
-                                            Angelas</button>
-                                    </li>
-                                    <li className="nav-item" role="presentation">
-                                        <button className="nav-link" id="manila-tab" data-bs-toggle="tab" data-bs-target="#manila-tab-pane" type="button" role="tab" aria-controls="manila-tab-pane" aria-selected="false">Manila</button>
-                                    </li>
-                                </ul>
+                              
                                 <div className="tab-content" id="myTabContent">
                                     <div className="tab-pane fade show active" id="new-york-tab-pane" role="tabpanel" aria-labelledby="new-york-tab" tabIndex={0}>
                                         <div className="row">
-                                            <div className="col-sm-6 col-lg-3">
+                                            {
+                                                data.slice(0,8).map((ele)=> <div className="col-sm-6 col-lg-3">
                                                 <div className="tour-listing wow fadeInUp animated " data-wow-delay="0.1s">
                                                     <a href="tour-single.html" className="tour-listing-image">
                                                         <div className="badge-top flex-two">
@@ -649,15 +657,12 @@ function HomeHotel() {
                                                                 <span className="media"><i className="icon-Group-1000002910" />2</span>
                                                             </div>
                                                         </div>
-                                                        <img src="assets/images/travel-list/1.jpg" alt="Image Listing" />
+                                                        <img src={ele.featured_image} alt="Image Listing" />
                                                     </a>
                                                     <div className="tour-listing-content">
                                                         <span className="tag-listing">Bestseller</span>
-                                                        <span className="map"><i className="icon-Vector4" />United States
-                                                            USA</span>
-                                                        <h3 className="title-tour-list"><a href="tour-single.html">Days
-                                                            and 6 nights
-                                                            From Moscow</a>
+                                                        <span className="map"><i className="icon-Vector4" />{ele.detailed_address.address}</span>
+                                                        <h3 className="title-tour-list"><a href="tour-single.html">{ele.name}</a>
                                                         </h3>
                                                         <div className="review">
                                                             <i className="icon-Star" />
@@ -665,7 +670,7 @@ function HomeHotel() {
                                                             <i className="icon-Star" />
                                                             <i className="icon-Star" />
                                                             <i className="icon-Star" />
-                                                            <span>(1 Review)</span>
+                                                            <span>({ele.rating} Review)</span>
                                                         </div>
                                                         <div className="icon-box flex-three">
                                                             <div className="icons flex-three">
@@ -684,8 +689,8 @@ function HomeHotel() {
                                                         </div>
                                                         <div className="flex-two">
                                                             <div className="price-box flex-three">
-                                                                <p>From <span className="price-sale">$169.00</span></p>
-                                                                <span className="price">$199.00</span>
+                                                                <p>From <span className="price-sale">${ele.price}</span></p>
+                                                                
                                                             </div>
                                                             <div className="icon-bookmark">
                                                                 <i className="icon-Vector-151" />
@@ -693,172 +698,10 @@ function HomeHotel() {
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div className="col-sm-6 col-lg-3">
-                                                <div className="tour-listing wow fadeInUp animated " data-wow-delay="0.2s">
-                                                    <a href="tour-single.html" className="tour-listing-image">
-                                                        <div className="badge-top flex-two">
-                                                            <span className="feature">Featured</span>
-                                                            <div className="badge-media flex-five">
-                                                                <span className="media"><i className="icon-Group-1000002909" />5</span>
-                                                                <span className="media"><i className="icon-Group-1000002910" />2</span>
-                                                            </div>
-                                                        </div>
-                                                        <img src="assets/images/travel-list/2.jpg" alt="Image Listing" />
-                                                    </a>
-                                                    <div className="tour-listing-content">
-                                                        <span className="tag-listing">Trending</span>
-                                                        <span className="map"><i className="icon-Vector4" />United States
-                                                            USA</span>
-                                                        <h3 className="title-tour-list"><a href="tour-single.html">Days
-                                                            and 6 nights
-                                                            From Moscow</a>
-                                                        </h3>
-                                                        <div className="review">
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <span>(1 Review)</span>
-                                                        </div>
-                                                        <div className="icon-box flex-three">
-                                                            <div className="icons flex-three">
-                                                                <i className="icon-time-left" />
-                                                                <span>5 days</span>
-                                                            </div>
-                                                            <div className="icons flex-three">
-                                                                <svg width={21} height={16} viewBox="0 0 21 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M4.34766 4.79761C4.34766 2.94013 5.85346 1.43433 7.71094 1.43433C9.56841 1.43433 11.0742 2.94013 11.0742 4.79761C11.0742 6.65508 9.56841 8.16089 7.71094 8.16089C5.85346 8.16089 4.34766 6.65508 4.34766 4.79761Z" stroke="currentColor" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M9.5977 15.1797H2.46098C1.34827 15.1797 0.558268 14.0954 0.898984 13.0362C1.80408 10.222 4.57804 8.18566 7.69301 8.18566C9.17897 8.18566 10.5566 8.64906 11.6895 9.43922" stroke="currentColor" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M17.1035 15.1797V9.02734" stroke="currentColor" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M20.1797 12.1035H14.0273" stroke="currentColor" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                </svg>
-                                                                <span>12 Person</span>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex-two">
-                                                            <div className="price-box flex-three">
-                                                                <p>From <span className="price-sale">$169.00</span></p>
-                                                                <span className="price">$199.00</span>
-                                                            </div>
-                                                            <div className="icon-bookmark">
-                                                                <i className="icon-Vector-151" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="col-sm-6 col-lg-3">
-                                                <div className="tour-listing wow fadeInUp animated " data-wow-delay="0.3s">
-                                                    <a href="tour-single.html" className="tour-listing-image">
-                                                        <div className="badge-top flex-two">
-                                                            <span className="feature">Featured</span>
-                                                            <div className="badge-media flex-five">
-                                                                <span className="media"><i className="icon-Group-1000002909" />5</span>
-                                                                <span className="media"><i className="icon-Group-1000002910" />2</span>
-                                                            </div>
-                                                        </div>
-                                                        <img src="assets/images/travel-list/3.jpg" alt="Image Listing" />
-                                                    </a>
-                                                    <div className="tour-listing-content">
-                                                        <span className="tag-listing">Hot sell</span>
-                                                        <span className="map"><i className="icon-Vector4" />United States
-                                                            USA</span>
-                                                        <h3 className="title-tour-list"><a href="tour-single.html">Days
-                                                            and 6 nights
-                                                            From Moscow</a>
-                                                        </h3>
-                                                        <div className="review">
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <span>(1 Review)</span>
-                                                        </div>
-                                                        <div className="icon-box flex-three">
-                                                            <div className="icons flex-three">
-                                                                <i className="icon-time-left" />
-                                                                <span>5 days</span>
-                                                            </div>
-                                                            <div className="icons flex-three">
-                                                                <svg width={21} height={16} viewBox="0 0 21 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M4.34766 4.79761C4.34766 2.94013 5.85346 1.43433 7.71094 1.43433C9.56841 1.43433 11.0742 2.94013 11.0742 4.79761C11.0742 6.65508 9.56841 8.16089 7.71094 8.16089C5.85346 8.16089 4.34766 6.65508 4.34766 4.79761Z" stroke="currentColor" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M9.5977 15.1797H2.46098C1.34827 15.1797 0.558268 14.0954 0.898984 13.0362C1.80408 10.222 4.57804 8.18566 7.69301 8.18566C9.17897 8.18566 10.5566 8.64906 11.6895 9.43922" stroke="currentColor" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M17.1035 15.1797V9.02734" stroke="#4DA528" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M20.1797 12.1035H14.0273" stroke="#4DA528" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                </svg>
-                                                                <span>12 Person</span>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex-two">
-                                                            <div className="price-box flex-three">
-                                                                <p>From <span className="price-sale">$169.00</span></p>
-                                                                <span className="price">$199.00</span>
-                                                            </div>
-                                                            <div className="icon-bookmark">
-                                                                <i className="icon-Vector-151" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="col-sm-6 col-lg-3">
-                                                <div className="tour-listing wow fadeInUp animated " data-wow-delay="0.4s">
-                                                    <a href="tour-single.html" className="tour-listing-image">
-                                                        <div className="badge-top flex-two">
-                                                            <span className="feature">Featured</span>
-                                                            <div className="badge-media flex-five">
-                                                                <span className="media"><i className="icon-Group-1000002909" />5</span>
-                                                                <span className="media"><i className="icon-Group-1000002910" />2</span>
-                                                            </div>
-                                                        </div>
-                                                        <img src="assets/images/travel-list/4.jpg" alt="Image Listing" />
-                                                    </a>
-                                                    <div className="tour-listing-content">
-                                                        <span className="tag-listing">Bestseller</span>
-                                                        <span className="map"><i className="icon-Vector4" />United States
-                                                            USA</span>
-                                                        <h3 className="title-tour-list"><a href="tour-single.html">Days
-                                                            and 6 nights
-                                                            From Moscow</a>
-                                                        </h3>
-                                                        <div className="review">
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <i className="icon-Star" />
-                                                            <span>(1 Review)</span>
-                                                        </div>
-                                                        <div className="icon-box flex-three">
-                                                            <div className="icons flex-three">
-                                                                <i className="icon-time-left" />
-                                                                <span>5 days</span>
-                                                            </div>
-                                                            <div className="icons flex-three">
-                                                                <svg width={21} height={16} viewBox="0 0 21 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M4.34766 4.79761C4.34766 2.94013 5.85346 1.43433 7.71094 1.43433C9.56841 1.43433 11.0742 2.94013 11.0742 4.79761C11.0742 6.65508 9.56841 8.16089 7.71094 8.16089C5.85346 8.16089 4.34766 6.65508 4.34766 4.79761Z" stroke="#4DA528" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M9.5977 15.1797H2.46098C1.34827 15.1797 0.558268 14.0954 0.898984 13.0362C1.80408 10.222 4.57804 8.18566 7.69301 8.18566C9.17897 8.18566 10.5566 8.64906 11.6895 9.43922" stroke="#4DA528" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M17.1035 15.1797V9.02734" stroke="#4DA528" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                    <path d="M20.1797 12.1035H14.0273" stroke="#4DA528" strokeWidth="1.7" strokeMiterlimit={10} strokeLinecap="round" strokeLinejoin="round" />
-                                                                </svg>
-                                                                <span>12 Person</span>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex-two">
-                                                            <div className="price-box flex-three">
-                                                                <p>From <span className="price-sale">$169.00</span></p>
-                                                                <span className="price">$199.00</span>
-                                                            </div>
-                                                            <div className="icon-bookmark">
-                                                                <i className="icon-Vector-151" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                            </div>)
+                                            }
+                                           
+                                        
                                         </div>
                                         <div className="row wow fadeInUp">
                                             <div className="col-lg-12 center mt-44">
@@ -2422,153 +2265,151 @@ function HomeAttraction() {
     );
 }
 
-function HomecontactBanner()
-{
-    return(
+function HomecontactBanner() {
+    return (
         <>
-             <section className="widget-banner-contact relative">
-                                <div className="tf-container">
-                                    <div className="row z-index3 relative">
-                                        <div className="col-lg-7 content-banner-contact">
-                                            <div className="mb-32">
-                                                <span className="sub-title-heading text-main mb-15 font-yes fs-28-46 wow fadeInUp animated">Explore
-                                                    the
-                                                    world</span>
-                                                <h2 className="title-heading text-white wow fadeInUp animated">Ready to travel with real
-                                                    adventure &amp; enjoy
-                                                    natural</h2>
-                                            </div>
-                                            <div className="flex-three">
-                                                <div className="video-wrap wow fadeInUp animated">
-                                                    <a href="https://www.youtube.com/watch?v=n9LgeoJE4EI" className="widget-icon-video flex-five widget-videos">
-                                                        <i className="icon-Polygon-4" />
-                                                    </a>
-                                                </div>
-                                                <address className="wow fadeInUp animated">
-                                                    Contact us at <a href="mailto:@Hooktheme.co"> @Hooktheme.co</a><br />
-                                                </address>
-                                            </div>
-                                            <img src="assets/images/page/vector2.png" alt="image" className="mask-icon-banner" />
-                                        </div>
-                                        <div className="col-lg-5">
-                                            <div className="image-banner-contact">
-                                                <img src="assets/images/page/ewewe1.png" alt />
-                                            </div>
-                                        </div>
-                                    </div>
+            <section className="widget-banner-contact relative">
+                <div className="tf-container">
+                    <div className="row z-index3 relative">
+                        <div className="col-lg-7 content-banner-contact">
+                            <div className="mb-32">
+                                <span className="sub-title-heading text-main mb-15 font-yes fs-28-46 wow fadeInUp animated">Explore
+                                    the
+                                    world</span>
+                                <h2 className="title-heading text-white wow fadeInUp animated">Ready to travel with real
+                                    adventure &amp; enjoy
+                                    natural</h2>
+                            </div>
+                            <div className="flex-three">
+                                <div className="video-wrap wow fadeInUp animated">
+                                    <a href="https://www.youtube.com/watch?v=n9LgeoJE4EI" className="widget-icon-video flex-five widget-videos">
+                                        <i className="icon-Polygon-4" />
+                                    </a>
                                 </div>
-                            </section>
+                                <address className="wow fadeInUp animated">
+                                    Contact us at <a href="mailto:@Hooktheme.co"> @Hooktheme.co</a><br />
+                                </address>
+                            </div>
+                            <img src="assets/images/page/vector2.png" alt="image" className="mask-icon-banner" />
+                        </div>
+                        <div className="col-lg-5">
+                            <div className="image-banner-contact">
+                                <img src="assets/images/page/ewewe1.png" alt />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </>
     );
 }
 
-function HomeRestaurant()
-{
-    return(
-<>
-<section className="pd-main">
-                                <div className="tf-container">
-                                    <div className="row">
-                                        <div className="col-lg-12">
-                                            <div className="center m0-auto w-text-heading">
-                                                <span className="sub-title-heading text-main mb-15 wow fadeInUp animated">Explore the
-                                                    world</span>
-                                                <h2 className="title-heading mb-40 wow fadeInUp animated">Latest news &amp; articles <span className="text-gray font-yes">from</span> the blog</h2>
-                                            </div>
-                                        </div>
+function HomeRestaurant() {
+    return (
+        <>
+            <section className="pd-main">
+                <div className="tf-container">
+                    <div className="row">
+                        <div className="col-lg-12">
+                            <div className="center m0-auto w-text-heading">
+                                <span className="sub-title-heading text-main mb-15 wow fadeInUp animated">Explore the
+                                    world</span>
+                                <h2 className="title-heading mb-40 wow fadeInUp animated">Latest news &amp; articles <span className="text-gray font-yes">from</span> the blog</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="row">
+                        <div className="col-md-4 wow fadeInUp animated " data-wow-delay="0.1s">
+                            <div className="tf-widget-blog blog-style">
+                                <a href="blog-details.html" className="blog-image">
+                                    <img src="assets/images/blog/bl1.jpg" alt />
+                                    <div className="category-blog">
+                                        <i className="icon-Group-8" />
+                                        <span>Traveling</span>
                                     </div>
-                                    <div className="row">
-                                        <div className="col-md-4 wow fadeInUp animated " data-wow-delay="0.1s">
-                                            <div className="tf-widget-blog blog-style">
-                                                <a href="blog-details.html" className="blog-image">
-                                                    <img src="assets/images/blog/bl1.jpg" alt />
-                                                    <div className="category-blog">
-                                                        <i className="icon-Group-8" />
-                                                        <span>Traveling</span>
-                                                    </div>
-                                                </a>
-                                                <div className="blog-content">
-                                                    <ul className="meta-list flex-three">
-                                                        <li>
-                                                            <i className="icon-4" />
-                                                            <a href="blog-details.html"><span>02 Apr 2021</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <i className="icon-7" />
-                                                            <a href="blog-details.html"><span>Coments (03)</span></a>
-                                                        </li>
-                                                    </ul>
-                                                    <h3 className="entry-title"><a href="blog-details.html">The 8 best things about
-                                                        Touristy</a></h3>
-                                                    <p className="des">Business is the activity of making on cing or buying and selling
-                                                        pro
-                                                    </p>
-                                                    <a href="blog-details.html" className="btn-read-more">Read More <i className="icon-Vector-4" /></a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="col-md-4 wow fadeInUp animated " data-wow-delay="0.2s">
-                                            <div className="tf-widget-blog blog-style">
-                                                <a href="blog-details.html" className="blog-image">
-                                                    <img src="assets/images/blog/bl2.jpg" alt />
-                                                    <div className="category-blog">
-                                                        <i className="icon-Group-8" />
-                                                        <span>Business</span>
-                                                    </div>
-                                                </a>
-                                                <div className="blog-content">
-                                                    <ul className="meta-list flex-three">
-                                                        <li>
-                                                            <i className="icon-4" />
-                                                            <a href="blog-details.html"><span>02 Apr 2021</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <i className="icon-7" />
-                                                            <a href="blog-details.html"><span>Coments (03)</span></a>
-                                                        </li>
-                                                    </ul>
-                                                    <h3 className="entry-title"><a href="blog-details.html">The 8 best things about
-                                                        Touristy</a></h3>
-                                                    <p className="des">Business is the activity of making on cing or buying and selling
-                                                        pro
-                                                    </p>
-                                                    <a href="blog-details.html" className="btn-read-more">Read More <i className="icon-Vector-4" /></a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="col-md-4 wow fadeInUp animated " data-wow-delay="0.3s">
-                                            <div className="tf-widget-blog blog-style">
-                                                <a href="blog-details.html" className="blog-image">
-                                                    <img src="assets/images/blog/bl3.jpg" alt />
-                                                    <div className="category-blog">
-                                                        <i className="icon-Group-8" />
-                                                        <span>Cavesse</span>
-                                                    </div>
-                                                </a>
-                                                <div className="blog-content">
-                                                    <ul className="meta-list flex-three">
-                                                        <li>
-                                                            <i className="icon-4" />
-                                                            <a href="blog-details.html"><span>02 Apr 2021</span></a>
-                                                        </li>
-                                                        <li>
-                                                            <i className="icon-7" />
-                                                            <a href="blog-details.html"><span>Coments (03)</span></a>
-                                                        </li>
-                                                    </ul>
-                                                    <h3 className="entry-title"><a href="blog-details.html">The 8 best things about
-                                                        Touristy</a></h3>
-                                                    <p className="des">Business is the activity of making on cing or buying and selling
-                                                        pro
-                                                    </p>
-                                                    <a href="blog-details.html" className="btn-read-more">Read More <i className="icon-Vector-4" /></a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                </a>
+                                <div className="blog-content">
+                                    <ul className="meta-list flex-three">
+                                        <li>
+                                            <i className="icon-4" />
+                                            <a href="blog-details.html"><span>02 Apr 2021</span></a>
+                                        </li>
+                                        <li>
+                                            <i className="icon-7" />
+                                            <a href="blog-details.html"><span>Coments (03)</span></a>
+                                        </li>
+                                    </ul>
+                                    <h3 className="entry-title"><a href="blog-details.html">The 8 best things about
+                                        Touristy</a></h3>
+                                    <p className="des">Business is the activity of making on cing or buying and selling
+                                        pro
+                                    </p>
+                                    <a href="blog-details.html" className="btn-read-more">Read More <i className="icon-Vector-4" /></a>
                                 </div>
-                            </section>
-</>
+                            </div>
+                        </div>
+                        <div className="col-md-4 wow fadeInUp animated " data-wow-delay="0.2s">
+                            <div className="tf-widget-blog blog-style">
+                                <a href="blog-details.html" className="blog-image">
+                                    <img src="assets/images/blog/bl2.jpg" alt />
+                                    <div className="category-blog">
+                                        <i className="icon-Group-8" />
+                                        <span>Business</span>
+                                    </div>
+                                </a>
+                                <div className="blog-content">
+                                    <ul className="meta-list flex-three">
+                                        <li>
+                                            <i className="icon-4" />
+                                            <a href="blog-details.html"><span>02 Apr 2021</span></a>
+                                        </li>
+                                        <li>
+                                            <i className="icon-7" />
+                                            <a href="blog-details.html"><span>Coments (03)</span></a>
+                                        </li>
+                                    </ul>
+                                    <h3 className="entry-title"><a href="blog-details.html">The 8 best things about
+                                        Touristy</a></h3>
+                                    <p className="des">Business is the activity of making on cing or buying and selling
+                                        pro
+                                    </p>
+                                    <a href="blog-details.html" className="btn-read-more">Read More <i className="icon-Vector-4" /></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="col-md-4 wow fadeInUp animated " data-wow-delay="0.3s">
+                            <div className="tf-widget-blog blog-style">
+                                <a href="blog-details.html" className="blog-image">
+                                    <img src="assets/images/blog/bl3.jpg" alt />
+                                    <div className="category-blog">
+                                        <i className="icon-Group-8" />
+                                        <span>Cavesse</span>
+                                    </div>
+                                </a>
+                                <div className="blog-content">
+                                    <ul className="meta-list flex-three">
+                                        <li>
+                                            <i className="icon-4" />
+                                            <a href="blog-details.html"><span>02 Apr 2021</span></a>
+                                        </li>
+                                        <li>
+                                            <i className="icon-7" />
+                                            <a href="blog-details.html"><span>Coments (03)</span></a>
+                                        </li>
+                                    </ul>
+                                    <h3 className="entry-title"><a href="blog-details.html">The 8 best things about
+                                        Touristy</a></h3>
+                                    <p className="des">Business is the activity of making on cing or buying and selling
+                                        pro
+                                    </p>
+                                    <a href="blog-details.html" className="btn-read-more">Read More <i className="icon-Vector-4" /></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </>
 
     );
 }
